@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "UGPe3C-6eyoYsN0xafHEt"
+uri = "file://exports/wfm-planner-source.tar.gz"
+type = "unspecified"
+title = "WFM Planner Source Code (tar.gz)"
