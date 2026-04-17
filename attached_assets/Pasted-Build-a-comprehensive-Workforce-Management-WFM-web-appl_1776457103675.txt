@@ -1,0 +1,514 @@
+Build a comprehensive Workforce Management (WFM) web application for a global customer support operation.
+
+The app must follow standard global customer support WFM frameworks: forecasting, capacity planning, shrinkage modeling, SLA planning, interval staffing, schedule generation, roster management, rotations, real-time adherence, backlog recovery, and reporting.
+
+Do not start by showing dashboards. The app must first collect all required operational inputs through a structured setup wizard, validate the data, show assumptions, and only then generate WFM outputs.
+
+App name: Support WFM Planner
+
+Primary users:
+- Head of Customer Support
+- WFM Manager
+- Operations Manager
+- Team Lead
+- BPO/Vendor Manager
+
+Core requirement:
+The app should take support demand, staffing, SLA, shift, skills, and constraint inputs first, then produce staffing requirements, schedules, rosters, rotations, coverage gaps, backlog recovery plans, and operational recommendations.
+
+Input Wizard
+
+Create a multi-step intake flow with these sections:
+
+1. Business Setup
+Collect:
+- Company/team name
+- Planning horizon: weekly, monthly, quarterly
+- Operating model: in-house, BPO, hybrid
+- Support regions and time zones
+- Coverage model: business hours, 24/5, 24/7, follow-the-sun
+- Public holidays by region
+- Weekend policy
+- After-hours support policy
+- Languages supported
+
+2. Channels and Queues
+Allow users to define multiple queues by channel and skill group.
+
+Each queue should include:
+- Queue name
+- Channel: email, chat, voice, social, WhatsApp, app reviews, back office, callbacks
+- Region/time zone
+- Language
+- Tier: L1, L2, escalations, VIP, technical, returns, billing, fraud, etc.
+- Priority level
+- Routing skill required
+- Async or real-time queue type
+
+3. Demand Inputs
+Collect historical and forecasted volume.
+
+Support manual entry and CSV upload.
+
+Required fields:
+- Date
+- Interval start time, preferably 15, 30, or 60 minutes
+- Queue
+- Channel
+- Forecasted ticket/contact volume
+- Historical volume, if available
+- Backlog count
+- Oldest backlog age
+- Known events or anomalies: campaigns, product launches, outages, sales, holidays
+
+For async queues:
+- Tickets received per day or interval
+- Current backlog by age bucket:
+  - 0-24h
+  - 24-48h
+  - 48-72h
+  - 72h+
+
+For real-time queues:
+- Contact arrivals by interval
+- Abandonment target, where applicable
+- Average speed of answer target, where applicable
+
+4. SLA and Service Goals
+Collect SLA targets by channel and queue.
+
+Examples:
+- Email first response SLA
+- Email next response SLA
+- Email resolution SLA
+- Chat response SLA
+- Voice answer time SLA
+- Callback SLA
+- Escalation SLA
+- VIP SLA
+
+Each SLA should include:
+- Target time
+- Target achievement percentage
+- Measurement window
+- Business-hours or calendar-hours calculation
+
+5. Productivity and Handle Time
+Collect:
+- AHT by channel/queue
+- After-contact work time
+- Reopen rate
+- Transfer/escalation rate
+- First contact resolution target
+- Chat concurrency by queue
+- Occupancy target by channel
+- Tickets per productive hour, where applicable
+- Quality review time
+- Coaching time
+- Admin/project time
+
+Use these calculations:
+- Async workload minutes = volume × AHT minutes
+- Productive minutes per agent = scheduled minutes × productive time %
+- Rough async required agents = workload minutes / productive minutes per agent
+- Coverage gap = required agents - scheduled agents
+- For voice/chat, use Erlang C or an accepted queueing approximation when possible; otherwise use occupancy-based modeling with clear assumptions.
+
+6. Shrinkage Inputs
+Collect shrinkage assumptions separately and make them visible.
+
+Shrinkage categories:
+- PTO
+- Sick leave
+- Training
+- Meetings
+- Coaching
+- QA
+- System issues
+- Breaks
+- Absence
+- Attrition
+- Other non-productive time
+
+Calculate:
+- Total shrinkage %
+- Productive time %
+- Required gross FTE after shrinkage
+
+7. Staffing Inputs
+Collect current team data.
+
+Each agent/FTE record should include:
+- Agent name or anonymous ID
+- Employment type: full-time, part-time, contractor, BPO
+- Region
+- Time zone
+- Language
+- Skill groups
+- Tier capability
+- Channels supported
+- Weekly contracted hours
+- Max hours per day
+- Min hours per day
+- Max consecutive working days
+- Required days off
+- Availability windows
+- Preferred shifts
+- Leave dates
+- Overtime eligibility
+- Cost per hour, optional
+- Team lead/manager assignment
+
+Do not require real names. Allow anonymous placeholders to avoid storing personal data unnecessarily.
+
+8. Shift and Scheduling Rules
+Collect shift rules:
+- Shift types: 4h, 6h, 8h, 9h, 10h, 12h, split shift
+- Start-time windows
+- Paid and unpaid break rules
+- Lunch duration
+- Minimum rest between shifts
+- Maximum weekly hours
+- Maximum overtime
+- Weekend rotation rules
+- Night shift rules
+- On-call rules
+- Floating agent rules
+- Team meeting blocks
+- Training blocks
+- Local labor constraints by country/region
+- Fairness rules for weekends, nights, holidays, and unpopular shifts
+
+9. Rotation Preferences
+Collect:
+- Rotation pattern: fixed, rotating weekly, rotating monthly, follow-the-sun, weekend rotation, night rotation
+- Required skill coverage per shift
+- Minimum senior agents per shift
+- Minimum language coverage per shift
+- Escalation coverage requirements
+- Team lead coverage requirements
+- Rotation fairness requirements
+- Blackout dates
+- Holiday coverage policy
+
+10. Scenario Inputs
+Allow the user to create scenarios:
+- Base case
+- High-volume case
+- Low-volume case
+- Outage/spike case
+- Hiring delay case
+- BPO surge case
+- Overtime recovery case
+- Reduced shrinkage case
+- New channel launch case
+
+Outputs
+
+After the input wizard is complete, generate the following outputs.
+
+1. Forecast Dashboard
+Show:
+- Volume forecast by interval, channel, queue, language, region
+- Backlog by queue and age bucket
+- Workload minutes
+- Demand peaks
+- Known event overlays
+- Week-over-week and month-over-month trends
+
+2. Staffing Requirement Model
+Show:
+- Required agents by interval
+- Required productive FTE
+- Required gross FTE after shrinkage
+- Required FTE by queue
+- Required FTE by language
+- Required FTE by region
+- Required FTE by channel
+- Required FTE by skill group
+- Occupancy estimate
+- SLA risk estimate
+- Over/under staffing by interval
+
+Clearly separate:
+- Model need: what staffing is required
+- Available staffing: what staffing exists
+- Gap: shortage or surplus
+
+3. Capacity Plan
+Show:
+- Current FTE
+- Required FTE
+- Gap to plan
+- Hiring need
+- Overtime need
+- BPO need
+- Temporary reassignment options
+- Backlog recovery staffing need
+- Cost estimate if cost inputs are provided
+
+4. Roster Generator
+Generate rosters based on:
+- Forecasted demand
+- Available FTEs
+- Skills
+- Languages
+- Shift rules
+- Break rules
+- Regional constraints
+- Fairness rules
+- Rotation preferences
+- Weekend/holiday policy
+
+Roster outputs should include:
+- Daily roster
+- Weekly roster
+- Monthly roster
+- Agent-level schedule
+- Queue-level coverage
+- Channel-level coverage
+- Team lead coverage
+- Escalation coverage
+- Break schedule
+- Lunch schedule
+- On-call/floater assignment
+
+Each roster should show:
+- Agent
+- Date
+- Start time
+- End time
+- Breaks
+- Assigned queue/channel
+- Assigned skill/language
+- Shift type
+- Location/time zone
+- Notes or exceptions
+
+5. Rotation Planner
+Generate fair rotation plans for:
+- Weekends
+- Night shifts
+- Holidays
+- Chat coverage
+- Voice coverage
+- Escalation shifts
+- On-call shifts
+- Team lead coverage
+- Follow-the-sun handoffs
+
+The rotation planner should:
+- Avoid assigning the same unpopular shifts repeatedly to the same people
+- Respect maximum consecutive working days
+- Respect rest periods
+- Balance weekends and holidays fairly
+- Ensure required skill and language coverage
+- Flag rotation conflicts
+
+6. Coverage Gap Analysis
+Show:
+- Intervals with understaffing
+- Intervals with overstaffing
+- Queues at SLA risk
+- Oldest backlog risk
+- Agents scheduled but not skill-matched
+- Missing language coverage
+- Missing escalation coverage
+- Missing team lead coverage
+- Break/lunch coverage issues
+
+Use visual indicators:
+- Green = covered
+- Amber = risk
+- Red = gap
+
+7. Backlog Recovery Plan
+For async queues, generate:
+- Current backlog by age bucket
+- Target burn-down date
+- Required additional productive hours
+- Required additional FTE
+- Overtime option
+- BPO surge option
+- Reassignment option
+- Daily recovery target
+- SLA risk while recovering
+
+8. Real-Time Adherence and Intraday Plan
+Create an RTA view that tracks:
+- Planned staffing vs actual staffing
+- Queue depth
+- Oldest ticket age
+- SLA risk
+- Absences
+- Late logins
+- Schedule adherence
+- Reassignment actions
+- Overtime actions
+- Spike notes
+
+Include recommended levers in this order:
+- Rebalance agents across queues
+- Reprioritize SLA-risk work
+- Move floaters into queues
+- Pause non-urgent work
+- Ask for voluntary overtime
+- Trigger BPO overflow
+- Escalate systemic drivers such as outages or product bugs
+
+9. Scenario Comparison
+Allow comparison of scenarios by:
+- SLA achievement
+- Required FTE
+- Staffing gap
+- Cost
+- Backlog recovery date
+- Overtime required
+- BPO hours required
+- Coverage risk
+- Occupancy
+
+10. Exports
+Allow exporting:
+- Daily roster as CSV/XLSX
+- Weekly roster as CSV/XLSX
+- Monthly roster as CSV/XLSX
+- Staffing requirement model as CSV/XLSX
+- Coverage gap report as CSV/XLSX/PDF
+- Backlog recovery plan as CSV/XLSX/PDF
+- Scenario comparison as CSV/XLSX/PDF
+
+User Experience Requirements
+
+Design the app as an operational WFM tool, not a marketing site.
+
+The first screen should be the setup wizard or an existing-plan dashboard if data already exists.
+
+Use:
+- Tables for roster and staffing data
+- Charts for volume, staffing, SLA risk, and gaps
+- Filters for region, queue, channel, skill, language, and date
+- Calendar views for schedules
+- Heatmaps for interval coverage
+- Scenario tabs for planning cases
+- Clear validation messages for missing or inconsistent inputs
+
+The app must support:
+- English UI by default
+- Optional Arabic labels if easy to add
+- Time zone conversion
+- Local time and UTC display
+- Manual edits to generated rosters
+- Locked shifts that should not be changed during regeneration
+- Notes and exception handling
+
+Validation Rules
+
+Before generating outputs, validate:
+- Every queue has SLA, AHT, and volume inputs
+- Every real-time queue has interval-level demand
+- Every async queue has backlog and AHT assumptions
+- Every agent has availability, skills, and weekly hours
+- Shift rules do not violate max hours or rest periods
+- Shrinkage assumptions are visible
+- Required coverage cannot be generated without enough skill-matched agents
+- Missing assumptions are flagged clearly
+
+If data is incomplete:
+- Do not silently generate fake plans
+- Show what is missing
+- Offer editable default assumptions
+- Label all defaults as assumptions
+
+Calculation and Modeling Requirements
+
+Use standard WFM logic:
+- Forecast demand by interval
+- Convert demand into workload
+- Convert workload into required staffing
+- Apply shrinkage
+- Compare required staffing to available staffing
+- Fit shifts to coverage needs
+- Respect skills, languages, breaks, rest rules, and fairness
+- Generate rosters and rotations
+- Highlight risks and gaps
+- Recommend operational levers
+
+For async channels:
+- Use workload-based staffing calculations
+- Include backlog recovery modeling
+
+For chat:
+- Include concurrency and occupancy assumptions
+
+For voice:
+- Use Erlang C or a clearly labeled approximation for required staffing and SLA risk
+
+Data Model
+
+Create structured data entities for:
+- Users
+- Agents
+- Teams
+- Queues
+- Channels
+- Skills
+- Languages
+- Regions
+- Time zones
+- SLAs
+- Forecast intervals
+- Historical volumes
+- Backlog snapshots
+- Shrinkage assumptions
+- Shift templates
+- Scheduling rules
+- Rosters
+- Rotation plans
+- Scenario plans
+- Coverage gaps
+- RTA logs
+- Exports
+
+Security and Data Handling
+
+Do not require customer PII.
+Do not store ticket-level customer content.
+Use aggregated operational data only.
+Allow agent names to be anonymized.
+Role-based access should include:
+- Admin
+- WFM Manager
+- Team Lead
+- Viewer
+
+Sample Data
+
+Include realistic sample data for testing only:
+- 3 regions
+- 4 channels
+- 6 queues
+- 30 agents
+- Multiple skills and languages
+- Weekly forecast
+- Backlog example
+- Shrinkage example
+- Shift templates
+
+Make sample data clearly labeled as demo data.
+
+Acceptance Criteria
+
+The completed app should allow a WFM manager to:
+1. Input support demand, SLAs, AHT, shrinkage, FTEs, shifts, skills, and constraints.
+2. Generate required staffing by interval, queue, channel, region, language, and skill.
+3. Compare staffing need against available FTE.
+4. Produce daily, weekly, and monthly rosters.
+5. Produce fair weekend, night, holiday, and escalation rotations.
+6. Identify coverage gaps and SLA risks.
+7. Create a backlog recovery plan.
+8. Compare multiple staffing scenarios.
+9. Export rosters and reports.
+10. Edit assumptions and regenerate outputs without losing locked manual schedule changes.
+
+Build the app cleanly, with a practical operations-focused interface suitable for global customer support workforce management.

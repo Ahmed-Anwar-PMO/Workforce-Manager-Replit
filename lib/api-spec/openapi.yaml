@@ -3,20 +3,38 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Support WFM Planner API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: plans
+    description: WFM plans
+  - name: queues
+    description: Queue management
+  - name: agents
+    description: Agent management
+  - name: forecast
+    description: Demand forecasting
+  - name: shrinkage
+    description: Shrinkage inputs
+  - name: staffing
+    description: Staffing requirements
+  - name: rosters
+    description: Roster management
+  - name: scenarios
+    description: Scenario planning
+  - name: dashboard
+    description: Dashboard and reporting
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +42,690 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Plans ────────────────────────────────────────────────────────────────────
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List all WFM plans
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+    post:
+      operationId: createPlan
+      tags: [plans]
+      summary: Create a new WFM plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePlanBody"
+      responses:
+        "201":
+          description: Plan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /plans/{id}:
+    get:
+      operationId: getPlan
+      tags: [plans]
+      summary: Get a specific WFM plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Plan details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+        "404":
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updatePlan
+      tags: [plans]
+      summary: Update a WFM plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePlanBody"
+      responses:
+        "200":
+          description: Updated plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+    delete:
+      operationId: deletePlan
+      tags: [plans]
+      summary: Delete a WFM plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Queues ────────────────────────────────────────────────────────────────────
+  /plans/{planId}/queues:
+    get:
+      operationId: listQueues
+      tags: [queues]
+      summary: List queues for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of queues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Queue"
+    post:
+      operationId: createQueue
+      tags: [queues]
+      summary: Create a queue
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQueueBody"
+      responses:
+        "201":
+          description: Queue created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Queue"
+
+  /plans/{planId}/queues/{id}:
+    patch:
+      operationId: updateQueue
+      tags: [queues]
+      summary: Update a queue
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQueueBody"
+      responses:
+        "200":
+          description: Updated queue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Queue"
+    delete:
+      operationId: deleteQueue
+      tags: [queues]
+      summary: Delete a queue
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Agents ────────────────────────────────────────────────────────────────────
+  /plans/{planId}/agents:
+    get:
+      operationId: listAgents
+      tags: [agents]
+      summary: List agents for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of agents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Agent"
+    post:
+      operationId: createAgent
+      tags: [agents]
+      summary: Create an agent record
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAgentBody"
+      responses:
+        "201":
+          description: Agent created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+
+  /plans/{planId}/agents/{id}:
+    patch:
+      operationId: updateAgent
+      tags: [agents]
+      summary: Update an agent
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAgentBody"
+      responses:
+        "200":
+          description: Updated agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+    delete:
+      operationId: deleteAgent
+      tags: [agents]
+      summary: Delete an agent
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Shrinkage ──────────────────────────────────────────────────────────────
+  /plans/{planId}/shrinkage:
+    get:
+      operationId: getShrinkage
+      tags: [shrinkage]
+      summary: Get shrinkage assumptions for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Shrinkage data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shrinkage"
+    put:
+      operationId: upsertShrinkage
+      tags: [shrinkage]
+      summary: Save shrinkage assumptions
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertShrinkageBody"
+      responses:
+        "200":
+          description: Saved shrinkage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shrinkage"
+
+  # ── Forecast Intervals ────────────────────────────────────────────────────────
+  /plans/{planId}/forecast:
+    get:
+      operationId: listForecastIntervals
+      tags: [forecast]
+      summary: List forecast intervals for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: queueId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: dateFrom
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: dateTo
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of forecast intervals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ForecastInterval"
+    post:
+      operationId: upsertForecastIntervals
+      tags: [forecast]
+      summary: Bulk upsert forecast intervals
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertForecastIntervalsBody"
+      responses:
+        "200":
+          description: Upserted intervals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ForecastInterval"
+
+  # ── Scenarios ─────────────────────────────────────────────────────────────────
+  /plans/{planId}/scenarios:
+    get:
+      operationId: listScenarios
+      tags: [scenarios]
+      summary: List scenarios for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of scenarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scenario"
+    post:
+      operationId: createScenario
+      tags: [scenarios]
+      summary: Create a scenario
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScenarioBody"
+      responses:
+        "201":
+          description: Scenario created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scenario"
+
+  /plans/{planId}/scenarios/{id}:
+    patch:
+      operationId: updateScenario
+      tags: [scenarios]
+      summary: Update a scenario
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateScenarioBody"
+      responses:
+        "200":
+          description: Updated scenario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scenario"
+    delete:
+      operationId: deleteScenario
+      tags: [scenarios]
+      summary: Delete a scenario
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Staffing Requirements (computed output) ──────────────────────────────────
+  /plans/{planId}/staffing-requirements:
+    get:
+      operationId: getStaffingRequirements
+      tags: [staffing]
+      summary: Get computed staffing requirements for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: scenarioId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Staffing requirements computation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffingRequirements"
+
+  # ── Rosters ───────────────────────────────────────────────────────────────────
+  /plans/{planId}/rosters:
+    get:
+      operationId: listRosters
+      tags: [rosters]
+      summary: List rosters for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of rosters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Roster"
+    post:
+      operationId: generateRoster
+      tags: [rosters]
+      summary: Generate a new roster
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRosterBody"
+      responses:
+        "201":
+          description: Roster generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Roster"
+
+  /plans/{planId}/rosters/{id}:
+    get:
+      operationId: getRoster
+      tags: [rosters]
+      summary: Get a roster with entries
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Roster with entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RosterWithEntries"
+    delete:
+      operationId: deleteRoster
+      tags: [rosters]
+      summary: Delete a roster
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /plans/{planId}/rosters/{id}/entries/{entryId}:
+    patch:
+      operationId: updateRosterEntry
+      tags: [rosters]
+      summary: Update a roster entry (manual edit)
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRosterEntryBody"
+      responses:
+        "200":
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RosterEntry"
+
+  # ── Dashboard ──────────────────────────────────────────────────────────────
+  /plans/{planId}/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get dashboard summary for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /plans/{planId}/coverage-gaps:
+    get:
+      operationId: getCoverageGaps
+      tags: [dashboard]
+      summary: Get coverage gap analysis for a plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: rosterId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Coverage gap analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoverageGapAnalysis"
+
+  /plans/{planId}/backlog-recovery:
+    get:
+      operationId: getBacklogRecovery
+      tags: [dashboard]
+      summary: Get backlog recovery plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Backlog recovery plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BacklogRecoveryPlan"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +736,1279 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    # ── Plan ──────────────────────────────────────────────────────────────────
+    Plan:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        companyName:
+          type: string
+        planningHorizon:
+          type: string
+          enum: [weekly, monthly, quarterly]
+        operatingModel:
+          type: string
+          enum: [in-house, bpo, hybrid]
+        coverageModel:
+          type: string
+          enum: [business-hours, 24/5, 24/7, follow-the-sun]
+        regions:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+        weekendPolicy:
+          type: string
+        afterHoursPolicy:
+          type: string
+        wizardStep:
+          type: integer
+        status:
+          type: string
+          enum: [draft, active, archived]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - companyName
+        - planningHorizon
+        - operatingModel
+        - coverageModel
+        - regions
+        - languages
+        - wizardStep
+        - status
+        - createdAt
+        - updatedAt
+
+    CreatePlanBody:
+      type: object
+      properties:
+        name:
+          type: string
+        companyName:
+          type: string
+        planningHorizon:
+          type: string
+          enum: [weekly, monthly, quarterly]
+        operatingModel:
+          type: string
+          enum: [in-house, bpo, hybrid]
+        coverageModel:
+          type: string
+          enum: [business-hours, 24/5, 24/7, follow-the-sun]
+        regions:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+        weekendPolicy:
+          type: ["string", "null"]
+        afterHoursPolicy:
+          type: ["string", "null"]
+      required:
+        - name
+        - companyName
+        - planningHorizon
+        - operatingModel
+        - coverageModel
+        - regions
+        - languages
+
+    UpdatePlanBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        companyName:
+          type: ["string", "null"]
+        planningHorizon:
+          type: ["string", "null"]
+        operatingModel:
+          type: ["string", "null"]
+        coverageModel:
+          type: ["string", "null"]
+        regions:
+          type: ["array", "null"]
+          items:
+            type: string
+        languages:
+          type: ["array", "null"]
+          items:
+            type: string
+        weekendPolicy:
+          type: ["string", "null"]
+        afterHoursPolicy:
+          type: ["string", "null"]
+        wizardStep:
+          type: ["integer", "null"]
+        status:
+          type: ["string", "null"]
+
+    # ── Queue ─────────────────────────────────────────────────────────────────
+    Queue:
+      type: object
+      properties:
+        id:
+          type: integer
+        planId:
+          type: integer
+        name:
+          type: string
+        channel:
+          type: string
+          enum: [email, chat, voice, social, whatsapp, app-reviews, back-office, callbacks]
+        region:
+          type: string
+        language:
+          type: string
+        tier:
+          type: string
+        priorityLevel:
+          type: integer
+        routingSkill:
+          type: string
+        queueType:
+          type: string
+          enum: [async, realtime]
+        slaTargetSeconds:
+          type: integer
+        slaTargetPercent:
+          type: number
+        ahtSeconds:
+          type: integer
+        acwSeconds:
+          type: integer
+        chatConcurrency:
+          type: ["number", "null"]
+        occupancyTarget:
+          type: number
+        ticketsPerProductiveHour:
+          type: ["number", "null"]
+        abandonmentTarget:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - name
+        - channel
+        - region
+        - language
+        - tier
+        - priorityLevel
+        - routingSkill
+        - queueType
+        - slaTargetSeconds
+        - slaTargetPercent
+        - ahtSeconds
+        - acwSeconds
+        - occupancyTarget
+        - createdAt
+
+    CreateQueueBody:
+      type: object
+      properties:
+        name:
+          type: string
+        channel:
+          type: string
+        region:
+          type: string
+        language:
+          type: string
+        tier:
+          type: string
+        priorityLevel:
+          type: integer
+        routingSkill:
+          type: string
+        queueType:
+          type: string
+          enum: [async, realtime]
+        slaTargetSeconds:
+          type: integer
+        slaTargetPercent:
+          type: number
+        ahtSeconds:
+          type: integer
+        acwSeconds:
+          type: integer
+        chatConcurrency:
+          type: ["number", "null"]
+        occupancyTarget:
+          type: number
+        ticketsPerProductiveHour:
+          type: ["number", "null"]
+        abandonmentTarget:
+          type: ["number", "null"]
+      required:
+        - name
+        - channel
+        - region
+        - language
+        - tier
+        - priorityLevel
+        - routingSkill
+        - queueType
+        - slaTargetSeconds
+        - slaTargetPercent
+        - ahtSeconds
+        - acwSeconds
+        - occupancyTarget
+
+    UpdateQueueBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        slaTargetSeconds:
+          type: ["integer", "null"]
+        slaTargetPercent:
+          type: ["number", "null"]
+        ahtSeconds:
+          type: ["integer", "null"]
+        acwSeconds:
+          type: ["integer", "null"]
+        chatConcurrency:
+          type: ["number", "null"]
+        occupancyTarget:
+          type: ["number", "null"]
+        priorityLevel:
+          type: ["integer", "null"]
+
+    # ── Agent ──────────────────────────────────────────────────────────────────
+    Agent:
+      type: object
+      properties:
+        id:
+          type: integer
+        planId:
+          type: integer
+        displayName:
+          type: string
+        employmentType:
+          type: string
+          enum: [full-time, part-time, contractor, bpo]
+        region:
+          type: string
+        timezone:
+          type: string
+        language:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        tierCapability:
+          type: string
+        channels:
+          type: array
+          items:
+            type: string
+        weeklyHours:
+          type: number
+        maxHoursPerDay:
+          type: number
+        minHoursPerDay:
+          type: number
+        maxConsecutiveDays:
+          type: integer
+        overtimeEligible:
+          type: boolean
+        costPerHour:
+          type: ["number", "null"]
+        teamLead:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - displayName
+        - employmentType
+        - region
+        - timezone
+        - language
+        - skills
+        - tierCapability
+        - channels
+        - weeklyHours
+        - maxHoursPerDay
+        - minHoursPerDay
+        - maxConsecutiveDays
+        - overtimeEligible
+        - createdAt
+
+    CreateAgentBody:
+      type: object
+      properties:
+        displayName:
+          type: string
+        employmentType:
+          type: string
+          enum: [full-time, part-time, contractor, bpo]
+        region:
+          type: string
+        timezone:
+          type: string
+        language:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        tierCapability:
+          type: string
+        channels:
+          type: array
+          items:
+            type: string
+        weeklyHours:
+          type: number
+        maxHoursPerDay:
+          type: number
+        minHoursPerDay:
+          type: number
+        maxConsecutiveDays:
+          type: integer
+        overtimeEligible:
+          type: boolean
+        costPerHour:
+          type: ["number", "null"]
+        teamLead:
+          type: ["string", "null"]
+      required:
+        - displayName
+        - employmentType
+        - region
+        - timezone
+        - language
+        - skills
+        - tierCapability
+        - channels
+        - weeklyHours
+        - maxHoursPerDay
+        - minHoursPerDay
+        - maxConsecutiveDays
+        - overtimeEligible
+
+    UpdateAgentBody:
+      type: object
+      properties:
+        displayName:
+          type: ["string", "null"]
+        skills:
+          type: ["array", "null"]
+          items:
+            type: string
+        channels:
+          type: ["array", "null"]
+          items:
+            type: string
+        weeklyHours:
+          type: ["number", "null"]
+        overtimeEligible:
+          type: ["boolean", "null"]
+        costPerHour:
+          type: ["number", "null"]
+        teamLead:
+          type: ["string", "null"]
+
+    # ── Shrinkage ──────────────────────────────────────────────────────────────
+    Shrinkage:
+      type: object
+      properties:
+        id:
+          type: integer
+        planId:
+          type: integer
+        ptoPercent:
+          type: number
+        sickLeavePercent:
+          type: number
+        trainingPercent:
+          type: number
+        meetingsPercent:
+          type: number
+        coachingPercent:
+          type: number
+        qaPercent:
+          type: number
+        systemIssuesPercent:
+          type: number
+        breaksPercent:
+          type: number
+        absencePercent:
+          type: number
+        attritionPercent:
+          type: number
+        otherPercent:
+          type: number
+        totalShrinkagePercent:
+          type: number
+        productiveTimePercent:
+          type: number
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - ptoPercent
+        - sickLeavePercent
+        - trainingPercent
+        - meetingsPercent
+        - coachingPercent
+        - qaPercent
+        - systemIssuesPercent
+        - breaksPercent
+        - absencePercent
+        - attritionPercent
+        - otherPercent
+        - totalShrinkagePercent
+        - productiveTimePercent
+        - updatedAt
+
+    UpsertShrinkageBody:
+      type: object
+      properties:
+        ptoPercent:
+          type: number
+        sickLeavePercent:
+          type: number
+        trainingPercent:
+          type: number
+        meetingsPercent:
+          type: number
+        coachingPercent:
+          type: number
+        qaPercent:
+          type: number
+        systemIssuesPercent:
+          type: number
+        breaksPercent:
+          type: number
+        absencePercent:
+          type: number
+        attritionPercent:
+          type: number
+        otherPercent:
+          type: number
+      required:
+        - ptoPercent
+        - sickLeavePercent
+        - trainingPercent
+        - meetingsPercent
+        - coachingPercent
+        - qaPercent
+        - systemIssuesPercent
+        - breaksPercent
+        - absencePercent
+        - attritionPercent
+        - otherPercent
+
+    # ── Forecast Interval ──────────────────────────────────────────────────────
+    ForecastInterval:
+      type: object
+      properties:
+        id:
+          type: integer
+        planId:
+          type: integer
+        queueId:
+          type: integer
+        date:
+          type: string
+          format: date
+        intervalStart:
+          type: string
+        intervalMinutes:
+          type: integer
+        forecastVolume:
+          type: number
+        historicalVolume:
+          type: ["number", "null"]
+        backlogCount:
+          type: ["number", "null"]
+        oldestBacklogAgeHours:
+          type: ["number", "null"]
+        eventNote:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - queueId
+        - date
+        - intervalStart
+        - intervalMinutes
+        - forecastVolume
+        - createdAt
+
+    UpsertForecastIntervalsBody:
+      type: object
+      properties:
+        intervals:
+          type: array
+          items:
+            type: object
+            properties:
+              queueId:
+                type: integer
+              date:
+                type: string
+              intervalStart:
+                type: string
+              intervalMinutes:
+                type: integer
+              forecastVolume:
+                type: number
+              historicalVolume:
+                type: ["number", "null"]
+              backlogCount:
+                type: ["number", "null"]
+              oldestBacklogAgeHours:
+                type: ["number", "null"]
+              eventNote:
+                type: ["string", "null"]
+            required:
+              - queueId
+              - date
+              - intervalStart
+              - intervalMinutes
+              - forecastVolume
+      required:
+        - intervals
+
+    # ── Scenario ──────────────────────────────────────────────────────────────
+    Scenario:
+      type: object
+      properties:
+        id:
+          type: integer
+        planId:
+          type: integer
+        name:
+          type: string
+        scenarioType:
+          type: string
+          enum: [base, high-volume, low-volume, outage-spike, hiring-delay, bpo-surge, overtime-recovery, reduced-shrinkage, new-channel]
+        volumeMultiplier:
+          type: number
+        shrinkageAdjustPercent:
+          type: number
+        additionalFte:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - name
+        - scenarioType
+        - volumeMultiplier
+        - shrinkageAdjustPercent
+        - additionalFte
+        - createdAt
+
+    CreateScenarioBody:
+      type: object
+      properties:
+        name:
+          type: string
+        scenarioType:
+          type: string
+          enum: [base, high-volume, low-volume, outage-spike, hiring-delay, bpo-surge, overtime-recovery, reduced-shrinkage, new-channel]
+        volumeMultiplier:
+          type: number
+        shrinkageAdjustPercent:
+          type: number
+        additionalFte:
+          type: integer
+        notes:
+          type: ["string", "null"]
+      required:
+        - name
+        - scenarioType
+        - volumeMultiplier
+        - shrinkageAdjustPercent
+        - additionalFte
+
+    UpdateScenarioBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        volumeMultiplier:
+          type: ["number", "null"]
+        shrinkageAdjustPercent:
+          type: ["number", "null"]
+        additionalFte:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+
+    # ── Staffing Requirements ─────────────────────────────────────────────────
+    StaffingRequirements:
+      type: object
+      properties:
+        planId:
+          type: integer
+        scenarioId:
+          type: ["integer", "null"]
+        totalRequiredFte:
+          type: number
+        totalAvailableFte:
+          type: number
+        grossFteAfterShrinkage:
+          type: number
+        shrinkagePercent:
+          type: number
+        productiveTimePercent:
+          type: number
+        occupancyEstimate:
+          type: number
+        slaRiskPercent:
+          type: number
+        hiringNeed:
+          type: number
+        overtimeNeed:
+          type: number
+        bpoNeed:
+          type: number
+        byQueue:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueStaffingRequirement"
+        byChannel:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChannelStaffingRequirement"
+        byRegion:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegionStaffingRequirement"
+        intervalRequirements:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntervalRequirement"
+      required:
+        - planId
+        - totalRequiredFte
+        - totalAvailableFte
+        - grossFteAfterShrinkage
+        - shrinkagePercent
+        - productiveTimePercent
+        - occupancyEstimate
+        - slaRiskPercent
+        - hiringNeed
+        - overtimeNeed
+        - bpoNeed
+        - byQueue
+        - byChannel
+        - byRegion
+        - intervalRequirements
+
+    QueueStaffingRequirement:
+      type: object
+      properties:
+        queueId:
+          type: integer
+        queueName:
+          type: string
+        channel:
+          type: string
+        requiredFte:
+          type: number
+        availableFte:
+          type: number
+        gap:
+          type: number
+        slaRisk:
+          type: string
+          enum: [green, amber, red]
+      required:
+        - queueId
+        - queueName
+        - channel
+        - requiredFte
+        - availableFte
+        - gap
+        - slaRisk
+
+    ChannelStaffingRequirement:
+      type: object
+      properties:
+        channel:
+          type: string
+        requiredFte:
+          type: number
+        availableFte:
+          type: number
+        gap:
+          type: number
+      required:
+        - channel
+        - requiredFte
+        - availableFte
+        - gap
+
+    RegionStaffingRequirement:
+      type: object
+      properties:
+        region:
+          type: string
+        requiredFte:
+          type: number
+        availableFte:
+          type: number
+        gap:
+          type: number
+      required:
+        - region
+        - requiredFte
+        - availableFte
+        - gap
+
+    IntervalRequirement:
+      type: object
+      properties:
+        date:
+          type: string
+        intervalStart:
+          type: string
+        requiredAgents:
+          type: number
+        scheduledAgents:
+          type: number
+        gap:
+          type: number
+        status:
+          type: string
+          enum: [green, amber, red]
+      required:
+        - date
+        - intervalStart
+        - requiredAgents
+        - scheduledAgents
+        - gap
+        - status
+
+    # ── Roster ────────────────────────────────────────────────────────────────
+    Roster:
+      type: object
+      properties:
+        id:
+          type: integer
+        planId:
+          type: integer
+        name:
+          type: string
+        rosterType:
+          type: string
+          enum: [daily, weekly, monthly]
+        dateFrom:
+          type: string
+          format: date
+        dateTo:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [draft, finalized, locked]
+        entryCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - name
+        - rosterType
+        - dateFrom
+        - dateTo
+        - status
+        - entryCount
+        - createdAt
+
+    RosterEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        rosterId:
+          type: integer
+        agentId:
+          type: integer
+        agentName:
+          type: string
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+        endTime:
+          type: string
+        shiftType:
+          type: string
+        assignedQueue:
+          type: string
+        assignedChannel:
+          type: string
+        assignedSkill:
+          type: string
+        region:
+          type: string
+        timezone:
+          type: string
+        breakSchedule:
+          type: ["string", "null"]
+        lunchSchedule:
+          type: ["string", "null"]
+        isOnCall:
+          type: boolean
+        isFloater:
+          type: boolean
+        isLocked:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+      required:
+        - id
+        - rosterId
+        - agentId
+        - agentName
+        - date
+        - startTime
+        - endTime
+        - shiftType
+        - assignedQueue
+        - assignedChannel
+        - assignedSkill
+        - region
+        - timezone
+        - isOnCall
+        - isFloater
+        - isLocked
+
+    RosterWithEntries:
+      type: object
+      properties:
+        id:
+          type: integer
+        planId:
+          type: integer
+        name:
+          type: string
+        rosterType:
+          type: string
+        dateFrom:
+          type: string
+        dateTo:
+          type: string
+        status:
+          type: string
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/RosterEntry"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - name
+        - rosterType
+        - dateFrom
+        - dateTo
+        - status
+        - entries
+        - createdAt
+
+    GenerateRosterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        rosterType:
+          type: string
+          enum: [daily, weekly, monthly]
+        dateFrom:
+          type: string
+          format: date
+        dateTo:
+          type: string
+          format: date
+        scenarioId:
+          type: ["integer", "null"]
+      required:
+        - name
+        - rosterType
+        - dateFrom
+        - dateTo
+
+    UpdateRosterEntryBody:
+      type: object
+      properties:
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        assignedQueue:
+          type: ["string", "null"]
+        assignedChannel:
+          type: ["string", "null"]
+        isLocked:
+          type: ["boolean", "null"]
+        notes:
+          type: ["string", "null"]
+
+    # ── Dashboard ─────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      properties:
+        planId:
+          type: integer
+        planName:
+          type: string
+        status:
+          type: string
+        wizardStep:
+          type: integer
+        totalAgents:
+          type: integer
+        totalQueues:
+          type: integer
+        totalScenarios:
+          type: integer
+        forecastIntervalCount:
+          type: integer
+        hasShrinkage:
+          type: boolean
+        activeRosterId:
+          type: ["integer", "null"]
+        staffingSummary:
+          $ref: "#/components/schemas/StaffingSummaryMetric"
+        topRisks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskItem"
+        channelBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChannelBreakdownItem"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+      required:
+        - planId
+        - planName
+        - status
+        - wizardStep
+        - totalAgents
+        - totalQueues
+        - totalScenarios
+        - forecastIntervalCount
+        - hasShrinkage
+        - staffingSummary
+        - topRisks
+        - channelBreakdown
+        - recentActivity
+
+    StaffingSummaryMetric:
+      type: object
+      properties:
+        requiredFte:
+          type: number
+        availableFte:
+          type: number
+        gap:
+          type: number
+        coveragePercent:
+          type: number
+        slaRisk:
+          type: string
+          enum: [green, amber, red]
+      required:
+        - requiredFte
+        - availableFte
+        - gap
+        - coveragePercent
+        - slaRisk
+
+    RiskItem:
+      type: object
+      properties:
+        severity:
+          type: string
+          enum: [green, amber, red]
+        message:
+          type: string
+        category:
+          type: string
+      required:
+        - severity
+        - message
+        - category
+
+    ChannelBreakdownItem:
+      type: object
+      properties:
+        channel:
+          type: string
+        agentCount:
+          type: integer
+        queueCount:
+          type: integer
+        requiredFte:
+          type: number
+        gap:
+          type: number
+      required:
+        - channel
+        - agentCount
+        - queueCount
+        - requiredFte
+        - gap
+
+    ActivityItem:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        action:
+          type: string
+        entity:
+          type: string
+      required:
+        - timestamp
+        - action
+        - entity
+
+    # ── Coverage Gap Analysis ────────────────────────────────────────────────
+    CoverageGapAnalysis:
+      type: object
+      properties:
+        planId:
+          type: integer
+        rosterId:
+          type: ["integer", "null"]
+        analysisDate:
+          type: string
+          format: date-time
+        understaffedIntervals:
+          type: array
+          items:
+            $ref: "#/components/schemas/GapInterval"
+        overstaffedIntervals:
+          type: array
+          items:
+            $ref: "#/components/schemas/GapInterval"
+        queuesAtSlaRisk:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueRisk"
+        missingLanguageCoverage:
+          type: array
+          items:
+            type: string
+        missingEscalationCoverage:
+          type: array
+          items:
+            type: string
+        summary:
+          $ref: "#/components/schemas/GapSummary"
+      required:
+        - planId
+        - analysisDate
+        - understaffedIntervals
+        - overstaffedIntervals
+        - queuesAtSlaRisk
+        - missingLanguageCoverage
+        - missingEscalationCoverage
+        - summary
+
+    GapInterval:
+      type: object
+      properties:
+        date:
+          type: string
+        intervalStart:
+          type: string
+        requiredAgents:
+          type: number
+        scheduledAgents:
+          type: number
+        gap:
+          type: number
+        status:
+          type: string
+          enum: [green, amber, red]
+        queueName:
+          type: ["string", "null"]
+      required:
+        - date
+        - intervalStart
+        - requiredAgents
+        - scheduledAgents
+        - gap
+        - status
+
+    QueueRisk:
+      type: object
+      properties:
+        queueId:
+          type: integer
+        queueName:
+          type: string
+        channel:
+          type: string
+        riskLevel:
+          type: string
+          enum: [green, amber, red]
+        reason:
+          type: string
+      required:
+        - queueId
+        - queueName
+        - channel
+        - riskLevel
+        - reason
+
+    GapSummary:
+      type: object
+      properties:
+        totalIntervalsAnalyzed:
+          type: integer
+        redIntervals:
+          type: integer
+        amberIntervals:
+          type: integer
+        greenIntervals:
+          type: integer
+        overallStatus:
+          type: string
+          enum: [green, amber, red]
+      required:
+        - totalIntervalsAnalyzed
+        - redIntervals
+        - amberIntervals
+        - greenIntervals
+        - overallStatus
+
+    # ── Backlog Recovery ──────────────────────────────────────────────────────
+    BacklogRecoveryPlan:
+      type: object
+      properties:
+        planId:
+          type: integer
+        asyncQueues:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueBacklogPlan"
+        totalBacklogTickets:
+          type: number
+        estimatedRecoveryDays:
+          type: number
+        requiredAdditionalFteForRecovery:
+          type: number
+        overtimeHoursNeeded:
+          type: number
+        bpoSurgeHoursNeeded:
+          type: number
+        dailyTargets:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyRecoveryTarget"
+      required:
+        - planId
+        - asyncQueues
+        - totalBacklogTickets
+        - estimatedRecoveryDays
+        - requiredAdditionalFteForRecovery
+        - overtimeHoursNeeded
+        - bpoSurgeHoursNeeded
+        - dailyTargets
+
+    QueueBacklogPlan:
+      type: object
+      properties:
+        queueId:
+          type: integer
+        queueName:
+          type: string
+        currentBacklog:
+          type: number
+        bucket0to24h:
+          type: number
+        bucket24to48h:
+          type: number
+        bucket48to72h:
+          type: number
+        bucket72hPlus:
+          type: number
+        targetBurndownDays:
+          type: number
+        slaRiskDuringRecovery:
+          type: string
+          enum: [green, amber, red]
+      required:
+        - queueId
+        - queueName
+        - currentBacklog
+        - bucket0to24h
+        - bucket24to48h
+        - bucket48to72h
+        - bucket72hPlus
+        - targetBurndownDays
+        - slaRiskDuringRecovery
+
+    DailyRecoveryTarget:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        targetTicketsToClose:
+          type: number
+        projectedBacklogEnd:
+          type: number
+      required:
+        - date
+        - targetTicketsToClose
+        - projectedBacklogEnd
